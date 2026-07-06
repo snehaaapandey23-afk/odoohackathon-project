@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nimbus HR — Every workday, perfectly aligned</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --navy-950:#060f1f;
+    --navy-900:#0b1c33;
+    --navy-800:#122a4a;
+    --navy-700:#1b3a63;
+    --navy-600:#274d80;
+    --blue-500:#3d7eff;
+    --blue-400:#6a9bff;
+    --blue-050:#eaf1ff;
+    --white:#ffffff;
+    --paper:#f4f7fc;
+    --line:#e1e8f4;
+    --ink:#0b1c33;
+    --muted:#66738f;
+    --green:#1c9c63;
+    --green-bg:#e5f7ee;
+    --amber:#c9861b;
+    --amber-bg:#fdf1de;
+    --red:#d8434a;
+    --red-bg:#fdeaeb;
+    --radius:14px;
+    --radius-sm:9px;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+    --shadow:0 10px 30px -12px rgba(11,28,51,.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font-body);
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4,.display{font-family:var(--font-display);letter-spacing:-.01em;}
+  a{color:inherit;}
+  button{font-family:var(--font-body);cursor:pointer;}
+  ::selection{background:var(--blue-500);color:#fff;}
+
+  /* ---------- Auth screens ---------- */
+  .auth-wrap{
+    min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
+  }
+  @media (max-width:900px){.auth-wrap{grid-template-columns:1fr;}}
+  .auth-hero{
+    background:radial-gradient(circle at 20% 20%, var(--navy-700), var(--navy-950) 70%);
+    color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;
+  }
+  .auth-hero::after{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1px);
+    background-size:26px 26px;opacity:.5;pointer-events:none;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:20px;position:relative;z-index:1;}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--blue-400),var(--blue-500));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;}
+  .hero-copy{position:relative;z-index:1;max-width:420px;}
+  .hero-copy .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--blue-400);font-weight:600;margin-bottom:14px;}
+  .hero-copy h1{font-size:40px;line-height:1.12;margin:0 0 16px;}
+  .hero-copy p{color:#b9c6de;font-size:15px;line-height:1.6;}
+  .hero-stats{display:flex;gap:28px;position:relative;z-index:1;margin-top:40px;}
+  .hero-stats div b{display:block;font-family:var(--font-display);font-size:26px;}
+  .hero-stats div span{font-size:12px;color:#93a3c2;}
+  .hero-foot{position:relative;z-index:1;font-size:12px;color:#7d8db1;}
+
+  .auth-panel{display:flex;align-items:center;justify-content:center;padding:40px;}
+  .auth-card{width:100%;max-width:400px;}
+  .auth-card h2{font-size:24px;margin:0 0 4px;}
+  .auth-card .sub{color:var(--muted);font-size:14px;margin-bottom:26px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--navy-800);margin-bottom:6px;}
+  .field .hint{font-size:11.5px;color:var(--muted);margin-top:5px;}
+  .field .err{font-size:11.5px;color:var(--red);margin-top:5px;display:none;}
+  .field.invalid .err{display:block;}
+  .field.invalid input{border-color:var(--red);}
+  input[type=text],input[type=email],input[type=password],input[type=tel],input[type=date],input[type=number],select,textarea{
+    width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:var(--radius-sm);
+    font-size:14px;font-family:var(--font-body);background:#fff;color:var(--ink);transition:border-color .15s;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue-500);}
+  .pw-wrap{position:relative;}
+  .pw-wrap .toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:12px;color:var(--muted);font-weight:600;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .btn{border:none;border-radius:10px;padding:11px 18px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s, box-shadow .15s;}
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:linear-gradient(135deg,var(--blue-400),var(--blue-500));color:#fff;box-shadow:0 8px 18px -8px rgba(61,126,255,.6);}
+  .btn-primary:hover{box-shadow:0 10px 22px -6px rgba(61,126,255,.7);}
+  .btn-block{width:100%;}
+  .btn-outline{background:#fff;border:1.5px solid var(--line);color:var(--navy-800);}
+  .btn-outline:hover{border-color:var(--blue-500);color:var(--blue-500);}
+  .btn-ghost{background:transparent;color:var(--navy-800);}
+  .btn-danger{background:var(--red-bg);color:var(--red);}
+  .btn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px;}
+  .switch-line{text-align:center;margin-top:20px;font-size:13.5px;color:var(--muted);}
+  .switch-line b{color:var(--blue-500);cursor:pointer;}
+  .linklike{color:var(--blue-500);font-weight:600;cursor:pointer;font-size:13px;}
+  .demo-box{margin-top:22px;padding:12px 14px;border-radius:10px;background:var(--blue-050);font-size:12px;color:var(--navy-800);line-height:1.6;}
+  .demo-box b{font-family:var(--font-mono);}
+
+  /* ---------- App shell ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;background:var(--navy-950);color:#fff;
+    display:flex;align-items:center;gap:6px;padding:0 20px;height:60px;
+  }
+  .topbar .brand{margin-right:18px;}
+  .tabs{display:flex;gap:2px;flex:1;overflow-x:auto;}
+  .tab{padding:10px 14px;border-radius:8px;font-size:13.5px;font-weight:600;color:#a9b7d1;background:none;border:none;white-space:nowrap;}
+  .tab:hover{color:#fff;}
+  .tab.active{color:#fff;background:rgba(255,255,255,.09);}
+  .presence{display:flex;align-items:center;gap:8px;margin-right:8px;}
+  .presence-pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:6px 12px 6px 8px;border-radius:100px;font-size:12.5px;}
+  .pulse-dot{width:9px;height:9px;border-radius:50%;position:relative;flex:none;}
+  .pulse-dot.on{background:var(--green);}
+  .pulse-dot.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--green);animation:pulse 1.8s infinite;}
+  .pulse-dot.off{background:var(--amber);}
+  .pulse-dot.leave{background:var(--blue-400);}
+  @keyframes pulse{0%{transform:scale(.7);opacity:.9;}100%{transform:scale(1.7);opacity:0;}}
+  .pill-btn{border:none;background:var(--blue-500);color:#fff;font-size:12px;font-weight:700;padding:6px 11px;border-radius:100px;}
+  .pill-btn.out{background:var(--red);}
+  .avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:#fff;flex:none;}
+  .avatar-menu-wrap{position:relative;}
+  .avatar-menu{position:absolute;right:0;top:44px;background:#fff;color:var(--ink);border-radius:12px;box-shadow:var(--shadow);width:190px;padding:6px;display:none;border:1px solid var(--line);}
+  .avatar-menu.open{display:block;}
+  .avatar-menu button{width:100%;text-align:left;background:none;border:none;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:8px;}
+  .avatar-menu button:hover{background:var(--paper);}
+  .avatar-menu .who{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;}
+  .avatar-menu .who b{display:block;font-size:13.5px;}
+  .avatar-menu .who span{font-size:11.5px;color:var(--muted);font-family:var(--font-mono);}
+
+  .page{max-width:1180px;margin:0 auto;padding:28px 22px 60px;}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+  .page-head h1{font-size:24px;margin:0 0 4px;}
+  .page-head p{color:var(--muted);font-size:13.5px;margin:0;}
+  .head-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .search-box{position:relative;}
+  .search-box input{padding-left:32px;width:230px;}
+  .search-box::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px;}
+  @media (max-width:800px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;}
+  .stat-card .n{font-family:var(--font-display);font-size:26px;font-weight:700;}
+  .stat-card .l{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
+  .card + .card{margin-top:16px;}
+
+  .emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;}
+  .emp-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:center;position:relative;cursor:pointer;transition:box-shadow .15s, transform .1s;}
+  .emp-card:hover{box-shadow:var(--shadow);transform:translateY(-2px);}
+  .emp-card .status-dot{position:absolute;top:12px;right:12px;width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);}
+  .status-dot.st-green{background:var(--green);}
+  .status-dot.st-amber{background:var(--amber);}
+  .status-dot.st-leave{background:var(--blue-400);}
+  .emp-card .avatar{width:56px;height:56px;font-size:18px;margin:0 auto 10px;}
+  .emp-card .name{font-weight:700;font-size:14.5px;}
+  .emp-card .role{font-size:12px;color:var(--muted);margin-top:2px;}
+  .emp-card .eid{font-family:var(--font-mono);font-size:10.5px;color:var(--blue-500);margin-top:8px;background:var(--blue-050);display:inline-block;padding:2px 7px;border-radius:6px;}
+  .add-card{border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--blue-500);font-weight:700;gap:6px;min-height:170px;}
+  .add-card:hover{border-color:var(--blue-500);background:var(--blue-050);}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:9px 12px;border-bottom:1.5px solid var(--line);}
+  td{padding:11px 12px;border-bottom:1px solid var(--line);}
+  tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--paper);}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;font-size:11.5px;font-weight:700;}
+  .badge-green{background:var(--green-bg);color:var(--green);}
+  .badge-amber{background:var(--amber-bg);color:var(--amber);}
+  .badge-red{background:var(--red-bg);color:var(--red);}
+  .badge-blue{background:var(--blue-050);color:var(--blue-500);}
+  .badge-gray{background:#eef1f6;color:var(--muted);}
+
+  .tabline{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin-bottom:18px;}
+  .tabline button{background:none;border:none;padding:10px 4px;margin-right:22px;font-size:13.5px;font-weight:600;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;}
+  .tabline button.active{color:var(--blue-500);border-color:var(--blue-500);}
+
+  .nav-arrows{display:flex;align-items:center;gap:10px;}
+  .nav-arrows button{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-size:14px;}
+  .nav-arrows button:hover{border-color:var(--blue-500);color:var(--blue-500);}
+  .nav-arrows .lbl{font-weight:700;font-size:14px;min-width:150px;text-align:center;}
+
+  .balance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+  @media (max-width:750px){.balance-grid{grid-template-columns:1fr;}}
+  .balance-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;}
+  .balance-card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .balance-card .top b{font-size:13.5px;}
+  .bar-track{height:8px;border-radius:6px;background:#eef1f6;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue-400),var(--blue-500));}
+  .balance-card .nums{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:8px;}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(6,15,31,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);}
+  .modal-head h3{margin:0;font-size:17px;}
+  .modal-head button{background:none;border:none;font-size:18px;color:var(--muted);}
+  .modal-body{padding:20px 22px;}
+  .modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;}
+
+  .toast-stack{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:10px;}
+  .toast{background:var(--navy-950);color:#fff;padding:12px 16px;border-radius:10px;font-size:13.5px;box-shadow:var(--shadow);display:flex;align-items:center;gap:9px;min-width:230px;animation:slidein .2s ease;}
+  .toast.err{background:var(--red);}
+  .toast.ok{background:var(--green);}
+  @keyframes slidein{from{transform:translateY(8px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+  .empty{padding:36px 20px;text-align:center;color:var(--muted);font-size:13.5px;}
+  .empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:4px;}
+
+  .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;}
+  @media (max-width:600px){.profile-grid{grid-template-columns:1fr;}}
+  .pfield{border-bottom:1px solid var(--line);padding-bottom:10px;}
+  .pfield .l{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px;}
+  .pfield .v{font-size:14px;font-weight:600;}
+
+  .id-preview{font-family:var(--font-mono);background:var(--navy-950);color:#8ec9ff;padding:10px 12px;border-radius:9px;font-size:13px;margin-top:6px;}
+
+  @media print{
+    body *{visibility:hidden;}
+    #print-area,#print-area *{visibility:visible;}
+    #print-area{position:absolute;left:0;top:0;width:100%;}
+  }
+  #print-area{display:none;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast-stack" id="toastStack"></div>
+<div id="print-area"></div>
+
+<script>
+/* =========================================================================
+   NIMBUS HR — client-side prototype implementing the SRS in full.
+   Data persists via window.storage (personal, per-browser-profile demo data).
+   ========================================================================= */
+
+let DB = null;
+let SESSION = { userId: null };
+let UI = {
+  route: 'signin',
+  authMode: 'signin',
+  search: '',
+  avatarMenuOpen: false,
+  attTab: 'mine',
+  attMonth: null,      // 'YYYY-MM' for mine view
+  attDate: null,       // 'YYYY-MM-DD' for team view
+  toTab: 'mine',
+  profileViewId: null,
+  editingProfile: false,
+  showAddEmployee: false,
+  showNewLeave: false,
+  showForgot: false,
+  showChangePw: false,
+  payrollMonth: null,
+};
+
+/* ---------------- utils ---------------- */
+function uid(p){ return (p||'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function pad(n,l){ n=String(n); while(n.length<l) n='0'+n; return n; }
+function todayStr(){ return fmtISO(new Date()); }
+function fmtISO(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2); }
+function parseISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function fmtNice(s){ if(!s) return '—'; const d=parseISO(s); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function monthKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1,2); }
+function monthLabel(mk){ const [y,m]=mk.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}); }
+function daysInMonth(mk){ const [y,m]=mk.split('-').map(Number); return new Date(y,m,0).getDate(); }
+function esc(s){ return (s===undefined||s===null?'':String(s)).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function money(n){ return '₹' + Number(n||0).toLocaleString('en-IN'); }
+function initials(u){ return ((u.firstName||'?')[0] + (u.lastName||'?')[0]).toUpperCase(); }
+const AV_COLORS = ['#3d7eff','#1c9c63','#c9861b','#8a5cf6','#d8434a','#0891a8','#c2410c','#4f46e5'];
+function avatarColor(seed){ let h=0; for(const c of seed) h=(h*31+c.charCodeAt(0))>>>0; return AV_COLORS[h%AV_COLORS.length]; }
+
+function toast(msg, kind){
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind==='err'?' err':kind==='ok'?' ok':'');
+  el.textContent = msg;
+  document.getElementById('toastStack').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 2600);
+}
+
+/* ---------------- storage ---------------- */
+async function loadDB(){
+  try{
+    const res = await window.storage.get('nimbus_hrms_db');
+    if(res && res.value){ DB = JSON.parse(res.value); return; }
+  }catch(e){ /* not found */ }
+  DB = seedDB();
+  await saveDB();
+}
+async function saveDB(){
+  try{ await window.storage.set('nimbus_hrms_db', JSON.stringify(DB)); }
+  catch(e){ console.error('storage save failed', e); }
+}
+
+/* ---------------- ID / password generation ---------------- */
+function companyInitials(name){
+  const words = name.trim().split(/\s+/).filter(w=>!/^(pvt|ltd|inc|llc|co|corp|the)\.?$/i.test(w));
+  if(words.length>=2) return (words[0][0]+words[1][0]).toUpperCase();
+  return (words[0][0]+words[0][1]).toUpperCase();
+}
+function genEmployeeId(joinDateStr, firstName, lastName){
+  const year = parseISO(joinDateStr).getFullYear();
+  const f2 = (firstName+'xx').slice(0,2).toUpperCase();
+  const l2 = (lastName+'xx').slice(0,2).toUpperCase();
+  const serial = DB.users.filter(u=>u.employeeId).length + 1;
+  return DB.companyInitials + f2 + l2 + year + pad(serial,4);
+}
+function genTempPassword(){
+  const words=['Falcon','Amber','Cedar','Comet','Delta','Ember','Nova','Orion'];
+  const w = words[Math.floor(Math.random()*words.length)];
+  const n = Math.floor(100+Math.random()*900);
+  return w+'@'+n;
+}
+function passwordStrong(pw){
+  return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(pw);
+}
+function emailValid(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+/* ---------------- seed data ---------------- */
+function seedDB(){
+  const companyName = 'Nimbus Retail Pvt Ltd';
+  const ci = companyInitials(companyName);
+  const db = { companyName, companyInitials: ci, users: [], attendance: [], leaves: [], payroll: [] };
+  DB = db; // needed for genEmployeeId's counting during seed
+
+  const admin = mkUser(db,{
+    firstName:'Aisha', lastName:'Kapoor', email:'admin@nimbusretail.com', phone:'9876500001',
+    role:'admin', department:'People Ops', designation:'HR Director', dob:'1988-04-12', gender:'Female',
+    address:'12 Lakeview Rd, Pune', joiningDate:'2021-01-10', salary:180000, password:'Admin@123'
+  });
+
+  const seeds = [
+    {firstName:'Rohit',lastName:'Sharma',department:'Engineering',designation:'Backend Engineer',joiningDate:'2023-03-14',salary:95000,gender:'Male',dob:'1996-07-02'},
+    {firstName:'Ananya',lastName:'Iyer',department:'Design',designation:'Product Designer',joiningDate:'2022-06-20',salary:88000,gender:'Female',dob:'1997-11-19'},
+    {firstName:'Karan',lastName:'Mehta',department:'Sales',designation:'Sales Executive',joiningDate:'2024-01-08',salary:62000,gender:'Male',dob:'1999-02-27'},
+    {firstName:'Devika',lastName:'Rao',department:'Finance',designation:'Accountant',joiningDate:'2021-09-01',salary:71000,gender:'Female',dob:'1993-05-15'},
+    {firstName:'Farhan',lastName:'Ali',department:'Engineering',designation:'Frontend Engineer',joiningDate:'2023-11-27',salary:91000,gender:'Male',dob:'1998-09-08'},
+  ];
+  const emps = seeds.map(s=>mkUser(db, Object.assign({role:'employee',
+    email:(s.firstName+'.'+s.lastName+'@nimbusretail.com').toLowerCase(),
+    phone:'98'+Math.floor(10000000+Math.random()*89999999),
+    address:'Flat 4B, Whitefield, Bengaluru',
+    password:genTempPassword()}, s)));
+
+  // attendance for last 10 workdays for everyone (incl admin)
+  const all = [admin, ...emps];
+  for(let i=10;i>=1;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    if(d.getDay()===0||d.getDay()===6) continue;
+    all.forEach(u=>{
+      const late = Math.random()<0.15;
+      const absent = Math.random()<0.08;
+      if(absent) return;
+      db.attendance.push({ id:uid('att'), employeeId:u.id, date:fmtISO(d),
+        checkIn: late?'09:'+pad(20+Math.floor(Math.random()*30),2):'09:0'+Math.floor(Math.random()*9),
+        checkOut:'18:'+pad(Math.floor(Math.random()*30),2), status:'Present' });
+    });
+  }
+  // today: two employees already checked in
+  db.attendance.push({id:uid('att'),employeeId:emps[0].id,date:todayStr(),checkIn:'09:05',checkOut:null,status:'Present'});
+  db.attendance.push({id:uid('att'),employeeId:emps[1].id,date:todayStr(),checkIn:'09:12',checkOut:null,status:'Present'});
+
+  // leave requests
+  db.leaves.push({id:uid('lv'),employeeId:emps[2].id,type:'Sick',start:todayStr(),end:todayStr(),remarks:'Fever, resting at home',status:'Approved',adminComment:'Get well soon.',appliedOn:todayStr(),attachmentName:'medical_note.pdf'});
+  const past = new Date(); past.setDate(past.getDate()+3);
+  db.leaves.push({id:uid('lv'),employeeId:emps[3].id,type:'Paid',start:fmtISO(past),end:fmtISO(new Date(past.getTime()+86400000*2)),remarks:'Family function out of town',status:'Pending',adminComment:'',appliedOn:todayStr(),attachmentName:''});
+
+  // payroll current month
+  const mk = monthKey(new Date());
+  emps.forEach(e=>{
+    db.payroll.push({id:uid('pr'),employeeId:e.id,month:mk,basic:Math.round(e.salary*0.6),bonus:Math.round(e.salary*0.05),
+      deductions:Math.round(e.salary*0.08), net:0});
+  });
+  db.payroll.forEach(p=>{ p.net = p.basic+p.bonus-p.deductions; });
+
+  return db;
+}
+function mkUser(db, fields){
+  const u = Object.assign({
+    id: uid('u'), active:true, documents:[]
+  }, fields);
+  u.employeeId = genEmployeeId(u.joiningDate, u.firstName, u.lastName);
+  db.users.push(u);
+  return u;
+}
+
+/* ---------------- session / derived helpers ---------------- */
+function currentUser(){ return DB.users.find(u=>u.id===SESSION.userId); }
+function isAdmin(u){ return u && u.role==='admin'; }
+function getUserById(id){ return DB.users.find(u=>u.id===id); }
+
+function attendanceFor(empId, date){ return DB.attendance.find(a=>a.employeeId===empId && a.date===date); }
+function leaveCoversDate(empId, date){
+  return DB.leaves.find(l=>l.employeeId===empId && l.status==='Approved' && date>=l.start && date<=l.end);
+}
+function statusDotFor(empId){
+  const t = todayStr();
+  const rec = attendanceFor(empId,t);
+  if(rec && rec.checkIn) return 'st-green';
+  if(leaveCoversDate(empId,t)) return 'st-leave';
+  return 'st-amber';
+}
+function leaveBalance(empId, type){
+  const alloc = type==='Paid' ? 24 : type==='Sick' ? 7 : 0;
+  const used = DB.leaves.filter(l=>l.employeeId===empId && l.type===type && l.status==='Approved')
+    .reduce((s,l)=> s + (daysBetween(l.start,l.end)), 0);
+  return { alloc, used, remaining: Math.max(0, alloc-used) };
+}
+function daysBetween(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000)+1; }
+
+/* ---------------- render root ---------------- */
+function render(){
+  const root = document.getElementById('root');
+  if(!currentUser()){
+    root.innerHTML = UI.authMode==='signup' ? viewSignUp() : viewSignIn();
+  } else {
+    root.innerHTML = viewApp();
+  }
+  wireGlobalEvents();
+}
+
+function wireGlobalEvents(){
+  document.addEventListener('click', function(e){
+    const menu = document.getElementById('avatarMenu');
+    const trigger = document.getElementById('avatarTrigger');
+    if(menu && UI.avatarMenuOpen && !menu.contains(e.target) && trigger && !trigger.contains(e.target)){
+      UI.avatarMenuOpen=false; render();
+    }
+  }, { once:true });
+}
+
+/* ============================================================
+   AUTH VIEWS
+   ============================================================ */
+function heroPanel(){
+  return `
+  <div class="auth-hero">
+    <div class="brand"><div class="mark">N</div> Nimbus HR</div>
+    <div class="hero-copy">
+      <div class="eyebrow">Human Resource Management</div>
+      <h1>Every workday,<br>perfectly aligned.</h1>
+      <p>Onboarding, attendance, time-off and payroll — one system, role-aware for admins and employees, built from your spec end to end.</p>
+      <div class="hero-stats">
+        <div><b>${DB.users.length}</b><span>People onboard</span></div>
+        <div><b>${DB.leaves.filter(l=>l.status==='Pending').length}</b><span>Pending approvals</span></div>
+        <div><b>${DB.attendance.filter(a=>a.date===todayStr()).length}</b><span>Checked in today</span></div>
+      </div>
+    </div>
+    <div class="hero-foot">${esc(DB.companyName)} · Employee IDs formatted as ${DB.companyInitials}·FirstLast·Year·Serial</div>
+  </div>`;
+}
+
+function viewSignIn(){
+  return `
+  <div class="auth-wrap">
+    ${heroPanel()}
+    <div class="auth-panel">
+      <div class="auth-card">
+        <h2>Sign in</h2>
+        <div class="sub">Use your Employee ID or email.</div>
+        <form onsubmit="return handleSignIn(event)">
+          <div class="field" id="f-login">
+            <label>Login ID / Email</label>
+            <input type="text" id="in-login" placeholder="e.g. admin@nimbusretail.com" autocomplete="username">
+            <div class="err">Please enter your login ID or email.</div>
+          </div>
+          <div class="field" id="f-pass">
+            <label>Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="in-pass" placeholder="••••••••" autocomplete="current-password">
+              <button type="button" class="toggle" onclick="togglePw('in-pass',this)">SHOW</button>
+            </div>
+            <div class="err">Please enter your password.</div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+            <span class="linklike" onclick="UI.showForgot=true;render()">Forgot password?</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+        </form>
+        <div class="switch-line">Registering your company for the first time? <b onclick="UI.authMode='signup';render()">Sign up</b></div>
+        <div class="demo-box">
+          <b>Demo admin</b> — admin@nimbusretail.com / Admin@123<br>
+          <b>Demo employee</b> — ${esc(DB.users.find(u=>u.role==='employee').employeeId)} / (auto-generated — use "Forgot password" to reveal it)
+        </div>
+      </div>
+    </div>
+  </div>
+  ${UI.showForgot ? modalForgotPassword() : ''}
+  `;
+}
+
+function viewSignUp(){
+  return `
+  <div class="auth-wrap">
+    ${heroPanel()}
+    <div class="auth-panel">
+      <div class="auth-card">
+        <h2>Set up your company</h2>
+        <div class="sub">This creates your organization and its first Admin/HR account.</div>
+        <form onsubmit="return handleSignUp(event)">
+          <div class="field" id="f-cname"><label>Company name</label><input type="text" id="su-company" placeholder="e.g. Nimbus Retail Pvt Ltd"><div class="err">Company name is required.</div></div>
+          <div class="row2">
+            <div class="field" id="f-fname"><label>First name</label><input type="text" id="su-fname"><div class="err">Required.</div></div>
+            <div class="field" id="f-lname"><label>Last name</label><input type="text" id="su-lname"><div class="err">Required.</div></div>
+          </div>
+          <div class="field" id="f-email"><label>Work email</label><input type="email" id="su-email" placeholder="you@company.com"><div class="err">Enter a valid email address.</div></div>
+          <div class="field" id="f-phone"><label>Phone</label><input type="tel" id="su-phone" placeholder="98xxxxxxxx"><div class="err">Enter a valid phone number.</div></div>
+          <div class="field" id="f-pw">
+            <label>Password</label>
+            <div class="pw-wrap"><input type="password" id="su-pw" oninput="updatePwHint()"><button type="button" class="toggle" onclick="togglePw('su-pw',this)">SHOW</button></div>
+            <div class="hint" id="pwHint">At least 8 characters, upper &amp; lower case, a number and a symbol.</div>
+            <div class="err">Password does not meet the strength requirements.</div>
+          </div>
+          <div class="field" id="f-cpw">
+            <label>Confirm password</label>
+            <div class="pw-wrap"><input type="password" id="su-cpw"><button type="button" class="toggle" onclick="togglePw('su-cpw',this)">SHOW</button></div>
+            <div class="err">Passwords do not match.</div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Create company &amp; sign up</button>
+        </form>
+        <div class="switch-line">Already have an account? <b onclick="UI.authMode='signin';render()">Sign in</b></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function togglePw(id, btn){
+  const el = document.getElementById(id);
+  if(el.type==='password'){ el.type='text'; btn.textContent='HIDE'; } else { el.type='password'; btn.textContent='SHOW'; }
+}
+function updatePwHint(){
+  const pw = document.getElementById('su-pw').value;
+  document.getElementById('pwHint').style.color = pw.length===0 ? 'var(--muted)' : (passwordStrong(pw) ? 'var(--green)' : 'var(--red)');
+}
+
+function markInvalid(fieldId, invalid){
+  const el = document.getElementById(fieldId);
+  if(!el) return;
+  el.classList.toggle('invalid', !!invalid);
+}
+
+function handleSignIn(e){
+  e.preventDefault();
+  const login = document.getElementById('in-login').value.trim();
+  const pass = document.getElementById('in-pass').value;
+  let ok = true;
+  if(!login){ markInvalid('f-login',true); ok=false; } else markInvalid('f-login',false);
+  if(!pass){ markInvalid('f-pass',true); ok=false; } else markInvalid('f-pass',false);
+  if(!ok) return false;
+  const user = DB.users.find(u => (u.email.toLowerCase()===login.toLowerCase() || u.employeeId.toLowerCase()===login.toLowerCase()));
+  if(!user || user.password !== pass){
+    toast('Incorrect login ID/email or password.', 'err');
+    return false;
+  }
+  if(!user.active){ toast('This account has been deactivated. Contact your admin.', 'err'); return false; }
+  SESSION.userId = user.id;
+  UI.route = 'dashboard';
+  toast('Welcome back, '+user.firstName+'!', 'ok');
+  render();
+  return false;
+}
+
+async function handleSignUp(e){
+  e.preventDefault();
+  const company = document.getElementById('su-company').value.trim();
+  const fname = document.getElementById('su-fname').value.trim();
+  const lname = document.getElementById('su-lname').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const phone = document.getElementById('su-phone').value.trim();
+  const pw = document.getElementById('su-pw').value;
+  const cpw = document.getElementById('su-cpw').value;
+  let ok = true;
+  markInvalid('f-cname', !company); if(!company) ok=false;
+  markInvalid('f-fname', !fname); if(!fname) ok=false;
+  markInvalid('f-lname', !lname); if(!lname) ok=false;
+  const emailOk = emailValid(email);
+  markInvalid('f-email', !emailOk); if(!emailOk) ok=false;
+  const phoneOk = /^\d{7,15}$/.test(phone);
+  markInvalid('f-phone', !phoneOk); if(!phoneOk) ok=false;
+  const pwOk = passwordStrong(pw);
+  markInvalid('f-pw', !pwOk); if(!pwOk) ok=false;
+  const cpwOk = pw===cpw && cpw.length>0;
+  markInvalid('f-cpw', !cpwOk); if(!cpwOk) ok=false;
+  if(DB.users.some(u=>u.email.toLowerCase()===email.toLowerCase())){
+    toast('An account with this email already exists.', 'err'); return false;
+  }
+  if(!ok) return false;
+
+  DB.companyName = company;
+  DB.companyInitials = companyInitials(company);
+  const admin = mkUser(DB, {
+    firstName:fname, lastName:lname, email, phone, role:'admin',
+    department:'Administration', designation:'HR Admin', dob:'', gender:'', address:'',
+    joiningDate: todayStr(), salary:0, password: pw
+  });
+  await saveDB();
+  SESSION.userId = admin.id;
+  UI.route = 'dashboard';
+  toast('Company created! You are signed in as Admin.', 'ok');
+  render();
+  return false;
+}
+
+function modalForgotPassword(){
+  return `
+  <div class="modal-overlay" onclick="if(event.target===this){UI.showForgot=false;render();}">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head"><h3>Reset password</h3><button onclick="UI.showForgot=false;render()">✕</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Registered email or Employee ID</label><input type="text" id="fp-login" placeholder="you@company.com"></div>
+        <div class="hint">This demo has no email server, so the reset code is shown directly below instead of being emailed.</div>
+        <div id="fp-result"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="UI.showForgot=false;render()">Close</button>
+        <button class="btn btn-primary" onclick="doForgot()">Send reset code</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function doForgot(){
+  const v = document.getElementById('fp-login').value.trim();
+  const user = DB.users.find(u=>u.email.toLowerCase()===v.toLowerCase()||u.employeeId.toLowerCase()===v.toLowerCase());
+  if(!user){ toast('No account matches that email or Employee ID.', 'err'); return; }
+  const temp = genTempPassword();
+  user.password = temp;
+  await saveDB();
+  document.getElementById('fp-result').innerHTML = `<div class="id-preview">New temporary password for ${esc(user.firstName)}: <b>${temp}</b></div><div class="hint">Sign in with this, then use Change Password from your profile menu.</div>`;
+}
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+function viewApp(){
+  const u = currentUser();
+  return `
+    ${topbar(u)}
+    <div class="page">${routeBody(u)}</div>
+    ${UI.showAddEmployee ? modalAddEmployee() : ''}
+    ${UI.showNewLeave ? modalNewLeave() : ''}
+    ${UI.showChangePw ? modalChangePassword() : ''}
+    ${UI.profileViewId ? modalProfile() : ''}
+    ${UI.showForgot ? modalForgotPassword() : ''}
+  `;
+}
+
+function topbar(u){
+  const rec = attendanceFor(u.id, todayStr());
+  const checkedIn = rec && rec.checkIn && !rec.checkOut;
+  const checkedOutToday = rec && rec.checkIn && rec.checkOut;
+  const dotClass = checkedIn ? 'on' : (leaveCoversDate(u.id,todayStr()) ? 'leave' : 'off');
+  const tabs = [
+    ['dashboard','Dashboard'],
+    ['employees','Employees'],
+    ['attendance','Attendance'],
+    ['timeoff','Time Off'],
+    ['payroll','Payroll'],
+  ];
+  return `
+  <div class="topbar">
+    <div class="brand"><div class="mark">N</div>${esc(DB.companyName.split(' ')[0])} HR</div>
+    <div class="tabs">
+      ${tabs.map(t=>`<button class="tab ${UI.route===t[0]?'active':''}" onclick="goRoute('${t[0]}')">${t[1]}</button>`).join('')}
+    </div>
+    <div class="presence">
+      <div class="presence-pill">
+        <span class="pulse-dot ${dotClass}"></span>
+        <span>${checkedIn? 'Since '+rec.checkIn : (checkedOutToday? 'Done for today' : 'Not checked in')}</span>
+        ${checkedIn
+          ? `<button class="pill-btn out" onclick="doCheckOut()">Check out</button>`
+          : (checkedOutToday ? '' : `<button class="pill-btn" onclick="doCheckIn()">Check in</button>`)}
+      </div>
+    </div>
+    <div class="avatar-menu-wrap">
+      <div class="avatar" id="avatarTrigger" style="background:${avatarColor(u.id)};cursor:pointer" onclick="event.stopPropagation();UI.avatarMenuOpen=!UI.avatarMenuOpen;render();">${initials(u)}</div>
+      <div class="avatar-menu ${UI.avatarMenuOpen?'open':''}" id="avatarMenu">
+        <div class="who"><b>${esc(u.firstName)} ${esc(u.lastName)}</b><span>${esc(u.employeeId)}</span></div>
+        <button onclick="UI.profileViewId=currentUser().id;UI.avatarMenuOpen=false;render()">👤 My profile</button>
+        <button onclick="UI.showChangePw=true;UI.avatarMenuOpen=false;render()">🔒 Change password</button>
+        <button onclick="doLogout()">↩ Log out</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function goRoute(r){ UI.route=r; UI.avatarMenuOpen=false; render(); }
+function doLogout(){ SESSION.userId=null; UI.route='signin'; UI.authMode='signin'; toast('Signed out.'); render(); }
+
+async function doCheckIn(){
+  const u = currentUser();
+  const t = todayStr();
+  let rec = attendanceFor(u.id,t);
+  const now = new Date();
+  const hm = pad(now.getHours(),2)+':'+pad(now.getMinutes(),2);
+  if(!rec){ rec = {id:uid('att'), employeeId:u.id, date:t, checkIn:hm, checkOut:null, status:'Present'}; DB.attendance.push(rec); }
+  else { rec.checkIn = hm; rec.checkOut=null; }
+  await saveDB();
+  toast('Checked in at '+hm, 'ok');
+  render();
+}
+async function doCheckOut(){
+  const u = currentUser();
+  const rec = attendanceFor(u.id, todayStr());
+  const now = new Date();
+  const hm = pad(now.getHours(),2)+':'+pad(now.getMinutes(),2);
+  if(rec){ rec.checkOut = hm; await saveDB(); toast('Checked out at '+hm,'ok'); render(); }
+}
+
+function routeBody(u){
+  switch(UI.route){
+    case 'employees': return pageEmployees(u);
+    case 'attendance': return pageAttendance(u);
+    case 'timeoff': return pageTimeOff(u);
+    case 'payroll': return pagePayroll(u);
+    default: return pageDashboard(u);
+  }
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function pageDashboard(u){
+  const admin = isAdmin(u);
+  const todayAtt = DB.attendance.filter(a=>a.date===todayStr());
+  const pendingLeaves = DB.leaves.filter(l=>l.status==='Pending');
+  const onLeaveToday = DB.users.filter(e=>leaveCoversDate(e.id,todayStr()));
+
+  if(admin){
+    const recent = [...DB.attendance].sort((a,b)=>a.date<b.date?1:-1).slice(0,6);
+    return `
+    <div class="page-head"><div><h1>Welcome, ${esc(u.firstName)}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p></div></div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="n">${DB.users.length}</div><div class="l">Total employees</div></div>
+      <div class="stat-card"><div class="n">${todayAtt.length}</div><div class="l">Checked in today</div></div>
+      <div class="stat-card"><div class="n">${onLeaveToday.length}</div><div class="l">On leave today</div></div>
+      <div class="stat-card"><div class="n">${pendingLeaves.length}</div><div class="l">Pending approvals</div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Recent attendance activity</h3>
+      <table><thead><tr><th>Employee</th><th>Date</th><th>Check in</th><th>Check out</th><th>Status</th></tr></thead>
+      <tbody>${recent.map(r=>{ const e=getUserById(r.employeeId); return `<tr><td>${esc(e?e.firstName+' '+e.lastName:'—')}</td><td>${fmtNice(r.date)}</td><td>${r.checkIn||'—'}</td><td>${r.checkOut||'—'}</td><td><span class="badge badge-green">Present</span></td></tr>`; }).join('') || '<tr><td colspan="5"><div class="empty">No attendance yet.</div></td></tr>'}</tbody></table>
+    </div>
+    ${pendingLeaves.length? `<div class="card"><h3 style="margin-top:0;">Pending leave requests</h3>${leaveTable(pendingLeaves,true)}</div>`:''}
+    `;
+  }
+  const myLeaves = DB.leaves.filter(l=>l.employeeId===u.id).sort((a,b)=>a.appliedOn<b.appliedOn?1:-1).slice(0,4);
+  return `
+  <div class="page-head"><div><h1>Hi ${esc(u.firstName)} 👋</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} · ${esc(u.designation)}, ${esc(u.department)}</p></div></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="n">${leaveBalance(u.id,'Paid').remaining}</div><div class="l">Paid leave days left</div></div>
+    <div class="stat-card"><div class="n">${leaveBalance(u.id,'Sick').remaining}</div><div class="l">Sick leave days left</div></div>
+    <div class="stat-card"><div class="n">${DB.attendance.filter(a=>a.employeeId===u.id && a.date.slice(0,7)===monthKey(new Date())).length}</div><div class="l">Days present this month</div></div>
+    <div class="stat-card"><div class="n">${myLeaves.filter(l=>l.status==='Pending').length}</div><div class="l">Your pending requests</div></div>
+  </div>
+  <div class="emp-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:20px;">
+    ${quickCard('👤','My profile', ()=>{}, "UI.profileViewId=currentUser().id")}
+    ${quickCard('🕒','Attendance', null, "goRoute('attendance')")}
+    ${quickCard('🗓️','Time off', null, "goRoute('timeoff')")}
+    ${quickCard('💳','Payroll', null, "goRoute('payroll')")}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Your recent time-off requests</h3>
+    ${myLeaves.length? leaveTable(myLeaves,false) : `<div class="empty"><b>No requests yet</b>Apply for time off from the Time Off tab.</div>`}
+  </div>
+  `;
+}
+function quickCard(icon,label,_unused,onclick){
+  return `<div class="emp-card" style="cursor:pointer" onclick="${onclick};render()"><div style="font-size:26px;margin-bottom:8px;">${icon}</div><div class="name">${label}</div></div>`;
+}
+
+/* ============================================================
+   EMPLOYEES
+   ============================================================ */
+function pageEmployees(u){
+  const admin = isAdmin(u);
+  const q = UI.search.toLowerCase();
+  const list = DB.users.filter(e=>!q || (e.firstName+' '+e.lastName+' '+e.department+' '+e.employeeId).toLowerCase().includes(q));
+  return `
+  <div class="page-head">
+    <div><h1>Employees</h1><p>${DB.users.length} people at ${esc(DB.companyName)}</p></div>
+    <div class="head-actions">
+      <div class="search-box"><input type="text" placeholder="Search name, dept, ID…" value="${esc(UI.search)}" oninput="UI.search=this.value;render()"></div>
+      ${admin? `<button class="btn btn-primary" onclick="UI.showAddEmployee=true;render()">+ New employee</button>`:''}
+    </div>
+  </div>
+  <div class="emp-grid">
+    ${list.map(e=>`
+      <div class="emp-card" onclick="UI.profileViewId='${e.id}';render()">
+        <div class="status-dot ${statusDotFor(e.id)}"></div>
+        <div class="avatar" style="background:${avatarColor(e.id)};margin:0 auto 10px;">${initials(e)}</div>
+        <div class="name">${esc(e.firstName)} ${esc(e.lastName)}</div>
+        <div class="role">${esc(e.designation||'—')}</div>
+        <div class="eid">${esc(e.employeeId)}</div>
+      </div>`).join('') || `<div class="empty" style="grid-column:1/-1;"><b>No matches</b>Try a different search term.</div>`}
+  </div>`;
+}
+
+function modalAddEmployee(){
+  return `
+  <div class="modal-overlay" onclick="if(event.target===this){UI.showAddEmployee=false;render();}">
+    <div class="modal">
+      <div class="modal-head"><h3>Add new employee</h3><button onclick="UI.showAddEmployee=false;render()">✕</button></div>
+      <div class="modal-body">
+        <div class="row2">
+          <div class="field"><label>First name</label><input id="ae-fname" type="text" oninput="previewEid()"></div>
+          <div class="field"><label>Last name</label><input id="ae-lname" type="text" oninput="previewEid()"></div>
+        </div>
+        <div class="field"><label>Email</label><input id="ae-email" type="email"></div>
+        <div class="row2">
+          <div class="field"><label>Phone</label><input id="ae-phone" type="tel"></div>
+          <div class="field"><label>Gender</label><select id="ae-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Date of birth</label><input id="ae-dob" type="date"></div>
+          <div class="field"><label>Joining date</label><input id="ae-join" type="date" value="${todayStr()}" oninput="previewEid()"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Department</label><input id="ae-dept" type="text" placeholder="Engineering" oninput="previewEid()"></div>
+          <div class="field"><label>Designation</label><input id="ae-desig" type="text" placeholder="Associate"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Monthly salary (₹)</label><input id="ae-salary" type="number" min="0"></div>
+          <div class="field"><label>Address</label><input id="ae-addr" type="text"></div>
+        </div>
+        <div class="field">
+          <label>Employee ID (auto-generated)</label>
+          <div class="id-preview" id="ae-eid-preview">Fill in first name, last name &amp; joining date…</div>
+          <div class="hint">Format: Company initials + first 2 letters of first &amp; last name + join year + serial.</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="UI.showAddEmployee=false;render()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAddEmployee()">Create employee</button>
+      </div>
+    </div>
+  </div>`;
+}
+function previewEid(){
+  const f = document.getElementById('ae-fname').value.trim();
+  const l = document.getElementById('ae-lname').value.trim();
+  const j = document.getElementById('ae-join').value || todayStr();
+  const el = document.getElementById('ae-eid-preview');
+  if(f && l){ el.textContent = genEmployeeId(j,f,l); }
+  else { el.textContent = 'Fill in first name, last name & joining date…'; }
+}
+async function submitAddEmployee(){
+  const fname = document.getElementById('ae-fname').value.trim();
+  const lname = document.getElementById('ae-lname').value.trim();
+  const email = document.getElementById('ae-email').value.trim();
+  const phone = document.getElementById('ae-phone').value.trim();
+  const gender = document.getElementById('ae-gender').value;
+  const dob = document.getElementById('ae-dob').value;
+  const join = document.getElementById('ae-join').value || todayStr();
+  const dept = document.getElementById('ae-dept').value.trim();
+  const desig = document.getElementById('ae-desig').value.trim();
+  const salary = Number(document.getElementById('ae-salary').value||0);
+  const addr = document.getElementById('ae-addr').value.trim();
+  if(!fname||!lname||!email||!dept||!desig){ toast('Please fill in all required fields.', 'err'); return; }
+  if(!emailValid(email)){ toast('Enter a valid email address.', 'err'); return; }
+  if(DB.users.some(u=>u.email.toLowerCase()===email.toLowerCase())){ toast('That email is already registered.', 'err'); return; }
+  const temp = genTempPassword();
+  const emp = mkUser(DB, {firstName:fname,lastName:lname,email,phone,gender,dob,joiningDate:join,department:dept,designation:desig,salary,address:addr,role:'employee',password:temp});
+  await saveDB();
+  UI.showAddEmployee = false;
+  render();
+  toast('Employee created: '+emp.employeeId, 'ok');
+  setTimeout(()=>{
+    const nl = String.fromCharCode(10);
+    alert('Employee created!'+nl+nl+'Name: '+fname+' '+lname+nl+'Employee ID: '+emp.employeeId+nl+'Temporary password: '+temp+nl+nl+'Share these credentials securely — the employee should change the password after first login.');
+  }, 50);
+}
+
+/* ============================================================
+   PROFILE MODAL
+   ============================================================ */
+function modalProfile(){
+  const e = getUserById(UI.profileViewId);
+  if(!e) { UI.profileViewId=null; return ''; }
+  const me = currentUser();
+  const canEdit = isAdmin(me) || me.id===e.id;
+  if(UI.editingProfile) return modalEditProfile(e);
+  return `
+  <div class="modal-overlay" onclick="if(event.target===this){UI.profileViewId=null;render();}">
+    <div class="modal">
+      <div class="modal-head"><h3>Employee profile</h3><button onclick="UI.profileViewId=null;render()">✕</button></div>
+      <div class="modal-body">
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px;">
+          <div class="avatar" style="width:56px;height:56px;font-size:18px;background:${avatarColor(e.id)};">${initials(e)}</div>
+          <div>
+            <div style="font-weight:700;font-size:16px;">${esc(e.firstName)} ${esc(e.lastName)}</div>
+            <div style="color:var(--muted);font-size:13px;">${esc(e.designation||'—')} · ${esc(e.department||'—')}</div>
+            <div class="eid" style="margin-top:6px;">${esc(e.employeeId)}</div>
+          </div>
+        </div>
+        <div class="profile-grid">
+          <div class="pfield"><div class="l">Email</div><div class="v">${esc(e.email)}</div></div>
+          <div class="pfield"><div class="l">Phone</div><div class="v">${esc(e.phone||'—')}</div></div>
+          <div class="pfield"><div class="l">Date of birth</div><div class="v">${e.dob?fmtNice(e.dob):'—'}</div></div>
+          <div class="pfield"><div class="l">Gender</div><div class="v">${esc(e.gender||'—')}</div></div>
+          <div class="pfield"><div class="l">Joining date</div><div class="v">${fmtNice(e.joiningDate)}</div></div>
+          <div class="pfield"><div class="l">Role</div><div class="v" style="text-transform:capitalize;">${e.role}</div></div>
+          <div class="pfield" style="grid-column:1/-1;"><div class="l">Address</div><div class="v">${esc(e.address||'—')}</div></div>
+          ${isAdmin(me)? `<div class="pfield"><div class="l">Salary (monthly)</div><div class="v">${money(e.salary)}</div></div>`:''}
+          ${isAdmin(me)? `<div class="pfield"><div class="l">Status</div><div class="v"><span class="badge ${e.active?'badge-green':'badge-red'}">${e.active?'Active':'Inactive'}</span></div></div>`:''}
+        </div>
+      </div>
+      <div class="modal-foot">
+        ${isAdmin(me) && me.id!==e.id ? `<button class="btn ${e.active?'btn-danger':'btn-outline'}" onclick="toggleActive('${e.id}')">${e.active?'Deactivate':'Reactivate'}</button>`:''}
+        <div style="flex:1;"></div>
+        <button class="btn btn-outline" onclick="UI.profileViewId=null;render()">Close</button>
+        ${canEdit? `<button class="btn btn-primary" onclick="UI.editingProfile=true;render()">Edit</button>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+async function toggleActive(id){
+  const e = getUserById(id); e.active = !e.active; await saveDB(); render();
+  toast(e.active?'Employee reactivated.':'Employee deactivated.', 'ok');
+}
+function modalEditProfile(e){
+  const me = currentUser(); const admin = isAdmin(me);
+  return `
+  <div class="modal-overlay" onclick="if(event.target===this){UI.editingProfile=false;render();}">
+    <div class="modal">
+      <div class="modal-head"><h3>Edit profile — ${esc(e.firstName)} ${esc(e.lastName)}</h3><button onclick="UI.editingProfile=false;render()">✕</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Phone</label><input id="ep-phone" type="tel" value="${esc(e.phone||'')}"></div>
+        <div class="field"><label>Address</label><input id="ep-addr" type="text" value="${esc(e.address||'')}"></div>
+        ${admin? `
+        <div class="row2">
+          <div class="field"><label>Department</label><input id="ep-dept" type="text" value="${esc(e.department||'')}"></div>
+          <div class="field"><label>Designation</label><input id="ep-desig" type="text" value="${esc(e.designation||'')}"></div>
+        </div>
+        <div class="field"><label>Salary (monthly ₹)</label><input id="ep-salary" type="number" value="${e.salary||0}"></div>
+        `:''}
+        <div class="hint">Profile photo uploads are simulated in this prototype — your initials avatar is generated automatically.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="UI.editingProfile=false;render()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveProfileEdit('${e.id}')">Save changes</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function saveProfileEdit(id){
+  const e = getUserById(id);
+  e.phone = document.getElementById('ep-phone').value.trim();
+  e.address = document.getElementById('ep-addr').value.trim();
+  const dept = document.getElementById('ep-dept'); const desig = document.getElementById('ep-desig'); const sal = document.getElementById('ep-salary');
+  if(dept) e.department = dept.value.trim();
+  if(desig) e.designation = desig.value.trim();
+  if(sal) e.salary = Number(sal.value||0);
+  await saveDB();
+  UI.editingProfile = false;
+  render();
+  toast('Profile updated.', 'ok');
+}
+
+function modalChangePassword(){
+  return `
+  <div class="modal-overlay" onclick="if(event.target===this){UI.showChangePw=false;render();}">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head"><h3>Change password</h3><button onclick="UI.showChangePw=false;render()">✕</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Current password</label><input id="cp-cur" type="password"></div>
+        <div class="field"><label>New password</label><input id="cp-new" type="password" oninput="document.getElementById('cp-hint').style.color=this.value&&passwordStrong(this.value)?'var(--green)':'var(--muted)'"></div>
+        <div class="hint" id="cp-hint">At least 8 characters, upper &amp; lower case, a number and a symbol.</div>
+        <div class="field" style="margin-top:12px;"><label>Confirm new password</label><input id="cp-conf" type="password"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="UI.showChangePw=false;render()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitChangePw()">Update password</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function submitChangePw(){
+  const u = currentUser();
+  const cur = document.getElementById('cp-cur').value;
+  const nw = document.getElementById('cp-new').value;
+  const cf = document.getElementById('cp-conf').value;
+  if(cur !== u.password){ toast('Current password is incorrect.', 'err'); return; }
+  if(!passwordStrong(nw)){ toast('New password does not meet strength requirements.', 'err'); return; }
+  if(nw !== cf){ toast('New passwords do not match.', 'err'); return; }
+  u.password = nw; await saveDB();
+  UI.showChangePw=false; render();
+  toast('Password updated.', 'ok');
+}
+
+/* ============================================================
+   ATTENDANCE
+   ============================================================ */
+function pageAttendance(u){
+  UI.attMonth = UI.attMonth || monthKey(new Date());
+  UI.attDate = UI.attDate || todayStr();
+  const admin = isAdmin(u);
+  return `
+  <div class="page-head">
+    <div><h1>Attendance</h1><p>Daily check-ins and monthly summaries.</p></div>
+    ${admin? `<button class="btn btn-outline" onclick="exportAttendanceCSV()">⬇ Export CSV</button>`:''}
+  </div>
+  ${admin? `<div class="tabline">
+      <button class="${UI.attTab==='mine'?'active':''}" onclick="UI.attTab='mine';render()">My attendance</button>
+      <button class="${UI.attTab==='team'?'active':''}" onclick="UI.attTab='team';render()">Team — by day</button>
+    </div>` : ''}
+  ${(!admin || UI.attTab==='mine') ? attendanceMine(u) : attendanceTeam()}
+  `;
+}
+function attendanceMine(u){
+  const mk = UI.attMonth;
+  const n = daysInMonth(mk);
+  const rows = [];
+  let present=0, leave=0, workdays=0;
+  for(let d=1; d<=n; d++){
+    const date = mk+'-'+pad(d,2);
+    const dow = parseISO(date).getDay();
+    const isWeekend = dow===0||dow===6;
+    const rec = attendanceFor(u.id,date);
+    const onLeave = leaveCoversDate(u.id,date);
+    if(!isWeekend) workdays++;
+    if(rec) present++;
+    if(onLeave) leave++;
+    if(date>todayStr()) continue;
+    let status = isWeekend? 'Weekend' : onLeave? 'Leave' : rec? 'Present' : 'Absent';
+    let hours = '—';
+    if(rec && rec.checkIn && rec.checkOut){
+      const [h1,m1]=rec.checkIn.split(':').map(Number), [h2,m2]=rec.checkOut.split(':').map(Number);
+      const mins = (h2*60+m2)-(h1*60+m1);
+      hours = (mins/60).toFixed(1)+'h';
+    }
+    rows.push({date,rec,status,hours});
+  }
+  return `
+  <div class="nav-arrows" style="margin-bottom:16px;">
+    <button onclick="shiftAttMonth(-1)">←</button>
+    <div class="lbl">${monthLabel(mk)}</div>
+    <button onclick="shiftAttMonth(1)">→</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="n">${present}</div><div class="l">Days present</div></div>
+    <div class="stat-card"><div class="n">${leave}</div><div class="l">Leave days</div></div>
+    <div class="stat-card"><div class="n">${Math.max(0,workdays-present-leave)}</div><div class="l">Absent days</div></div>
+    <div class="stat-card"><div class="n">${workdays}</div><div class="l">Working days</div></div>
+  </div>
+  <div class="card">
+  <table><thead><tr><th>Date</th><th>Check in</th><th>Check out</th><th>Work hours</th><th>Status</th></tr></thead>
+  <tbody>${rows.slice().reverse().map(r=>`
+    <tr><td>${fmtNice(r.date)}</td><td>${r.rec?r.rec.checkIn||'—':'—'}</td><td>${r.rec?r.rec.checkOut||'—':'—'}</td><td>${r.hours}</td>
+    <td>${statusBadge(r.status)}</td></tr>`).join('') || `<tr><td colspan="5"><div class="empty">No records for this month.</div></td></tr>`}</tbody></table>
+  </div>`;
+}
+function statusBadge(s){
+  const map = {Present:'badge-green',Leave:'badge-blue',Absent:'badge-red',Weekend:'badge-gray',Pending:'badge-amber',Approved:'badge-green',Rejected:'badge-red'};
+  return `<span class="badge ${map[s]||'badge-gray'}">${s}</span>`;
+}
+function shiftAttMonth(dir){
+  const [y,m] = UI.attMonth.split('-').map(Number);
+  const d = new Date(y,m-1+dir,1);
+  UI.attMonth = monthKey(d);
+  render();
+}
+function attendanceTeam(){
+  const date = UI.attDate;
+  const rows = DB.users.map(e=>{
+    const rec = attendanceFor(e.id,date);
+    const onLeave = leaveCoversDate(e.id,date);
+    let hours='—';
+    if(rec && rec.checkIn && rec.checkOut){
+      const [h1,m1]=rec.checkIn.split(':').map(Number), [h2,m2]=rec.checkOut.split(':').map(Number);
+      hours = (((h2*60+m2)-(h1*60+m1))/60).toFixed(1)+'h';
+    }
+    const status = onLeave?'Leave':rec?'Present':'Absent';
+    return {e,rec,status,hours};
+  });
+  return `
+  <div class="nav-arrows" style="margin-bottom:16px;">
+    <button onclick="shiftAttDate(-1)">←</button>
+    <div class="lbl">${fmtNice(date)}</div>
+    <button onclick="shiftAttDate(1)">→</button>
+    <input type="date" value="${date}" style="margin-left:10px;width:auto;" onchange="UI.attDate=this.value;render()">
+  </div>
+  <div class="card">
+  <table><thead><tr><th>Employee</th><th>Check in</th><th>Check out</th><th>Work hours</th><th>Status</th></tr></thead>
+  <tbody>${rows.map(r=>`
+    <tr>
+      <td>${esc(r.e.firstName)} ${esc(r.e.lastName)} <span style="color:var(--muted);font-family:var(--font-mono);font-size:11px;">${esc(r.e.employeeId)}</span></td>
+      <td><input type="text" value="${r.rec?r.rec.checkIn||'':''}" style="width:80px;padding:5px 7px;" id="ci-${r.e.id}"></td>
+      <td><input type="text" value="${r.rec?r.rec.checkOut||'':''}" style="width:80px;padding:5px 7px;" id="co-${r.e.id}"></td>
+      <td>${r.hours}</td>
+      <td>${statusBadge(r.status)}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="saveTeamAttendance('${r.e.id}')">Save</button></td>
+    </tr>`).join('')}</tbody></table>
+  </div>`;
+}
+function shiftAttDate(dir){ UI.attDate = fmtISO(new Date(parseISO(UI.attDate).getTime()+dir*86400000)); render(); }
+async function saveTeamAttendance(empId){
+  const date = UI.attDate;
+  const ci = document.getElementById('ci-'+empId).value.trim();
+  const co = document.getElementById('co-'+empId).value.trim();
+  let rec = attendanceFor(empId,date);
+  if(!rec){ rec = {id:uid('att'),employeeId:empId,date,checkIn:null,checkOut:null,status:'Present'}; DB.attendance.push(rec); }
+  rec.checkIn = ci || null; rec.checkOut = co || null;
+  await saveDB(); render();
+  toast('Attendance updated.', 'ok');
+}
+function exportAttendanceCSV(){
+  const rows = [['Employee','Employee ID','Date','Check In','Check Out','Status']];
+  DB.attendance.slice().sort((a,b)=>a.date<b.date?1:-1).forEach(a=>{
+    const e = getUserById(a.employeeId);
+    rows.push([e?e.firstName+' '+e.lastName:'', e?e.employeeId:'', a.date, a.checkIn||'', a.checkOut||'', a.status]);
+  });
+  const csv = rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join(String.fromCharCode(10));
+  downloadBlob(csv, 'attendance_export.csv', 'text/csv');
+}
+function downloadBlob(content, filename, type){
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+/* ============================================================
+   TIME OFF
+   ============================================================ */
+function pageTimeOff(u){
+  const admin = isAdmin(u);
+  return `
+  <div class="page-head">
+    <div><h1>Time Off</h1><p>${admin? 'Review and manage requests across the company.':'Apply for leave and track your balances.'}</p></div>
+    ${!admin? `<button class="btn btn-primary" onclick="UI.showNewLeave=true;render()">+ New request</button>`:''}
+  </div>
+  ${admin? timeOffAdmin() : timeOffMine(u)}
+  `;
+}
+function timeOffMine(u){
+  const paid = leaveBalance(u.id,'Paid'), sick = leaveBalance(u.id,'Sick');
+  const mine = DB.leaves.filter(l=>l.employeeId===u.id).sort((a,b)=>a.appliedOn<b.appliedOn?1:-1);
+  return `
+  <div class="balance-grid">
+    ${balanceCard('Paid time off', paid)}
+    ${balanceCard('Sick time off', sick)}
+    <div class="balance-card">
+      <div class="top"><b>Unpaid leave</b></div>
+      <div style="font-size:13px;color:var(--muted);">Available as needed — deducted from payroll for the days taken.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Your requests</h3>
+    ${mine.length ? leaveTable(mine,false) : `<div class="empty"><b>No requests yet</b>Use "+ New request" to apply for time off.</div>`}
+  </div>`;
+}
+function balanceCard(label, b){
+  const pct = b.alloc? Math.round((b.remaining/b.alloc)*100) : 0;
+  return `<div class="balance-card"><div class="top"><b>${label}</b><span style="font-family:var(--font-display);font-weight:700;">${b.remaining}/${b.alloc}</span></div>
+  <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+  <div class="nums"><span>${b.used} used</span><span>days available</span></div></div>`;
+}
+function leaveTable(list, admin){
+  return `<table><thead><tr><th>Employee</th><th>Type</th><th>Start</th><th>End</th><th>Days</th><th>Remarks</th><th>Status</th>${admin?'<th>Action</th>':'<th>Admin comment</th>'}</tr></thead>
+  <tbody>${list.map(l=>{
+    const e = getUserById(l.employeeId);
+    return `<tr>
+      <td>${esc(e?e.firstName+' '+e.lastName:'—')}</td>
+      <td>${l.type}</td><td>${fmtNice(l.start)}</td><td>${fmtNice(l.end)}</td>
+      <td>${daysBetween(l.start,l.end)}</td>
+      <td style="max-width:160px;">${esc(l.remarks)||'—'}</td>
+      <td>${statusBadge(l.status)}</td>
+      ${admin
+        ? `<td>${l.status==='Pending' ? `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-primary" onclick="approveLeave('${l.id}')">Approve</button><button class="btn btn-sm btn-danger" onclick="rejectLeave('${l.id}')">Reject</button></div>` : `<span style="color:var(--muted);font-size:12px;">${esc(l.adminComment)||'—'}</span>`}</td>`
+        : `<td style="color:var(--muted);font-size:12.5px;">${esc(l.adminComment)||'—'}</td>`}
+    </tr>`;
+  }).join('')}</tbody></table>`;
+}
+function timeOffAdmin(){
+  const pending = DB.leaves.filter(l=>l.status==='Pending');
+  const all = DB.leaves.slice().sort((a,b)=>a.appliedOn<b.appliedOn?1:-1);
+  return `
+  <div class="tabline">
+    <button class="${UI.toTab==='pending'?'active':''}" onclick="UI.toTab='pending';render()">Pending (${pending.length})</button>
+    <button class="${UI.toTab!=='pending'?'active':''}" onclick="UI.toTab='all';render()">All requests</button>
+  </div>
+  <div class="card">${(UI.toTab==='pending'?pending:all).length ? leaveTable(UI.toTab==='pending'?pending:all, true) : `<div class="empty"><b>All clear</b>No requests to show here.</div>`}</div>`;
+}
+async function approveLeave(id){
+  const l = DB.leaves.find(x=>x.id===id);
+  const comment = prompt('Optional comment for this approval:','Approved.');
+  l.status='Approved'; l.adminComment = comment||'Approved.';
+  await saveDB(); render(); toast('Leave approved.', 'ok');
+}
+async function rejectLeave(id){
+  const l = DB.leaves.find(x=>x.id===id);
+  const comment = prompt('Reason for rejection:','Insufficient balance / coverage.');
+  if(comment===null) return;
+  l.status='Rejected'; l.adminComment = comment;
+  await saveDB(); render(); toast('Leave rejected.', 'ok');
+}
+function modalNewLeave(){
+  return `
+  <div class="modal-overlay" onclick="if(event.target===this){UI.showNewLeave=false;render();}">
+    <div class="modal">
+      <div class="modal-head"><h3>Apply for time off</h3><button onclick="UI.showNewLeave=false;render()">✕</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Leave type</label><select id="nl-type"><option>Paid</option><option>Sick</option><option>Unpaid</option></select></div>
+        <div class="row2">
+          <div class="field"><label>Start date</label><input id="nl-start" type="date" value="${todayStr()}"></div>
+          <div class="field"><label>End date</label><input id="nl-end" type="date" value="${todayStr()}"></div>
+        </div>
+        <div class="field"><label>Remarks</label><textarea id="nl-remarks" rows="3" placeholder="Reason for leave…"></textarea></div>
+        <div class="field"><label>Attachment (optional — e.g. medical certificate)</label><input id="nl-file" type="file"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="UI.showNewLeave=false;render()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitLeave()">Submit request</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function submitLeave(){
+  const u = currentUser();
+  const type = document.getElementById('nl-type').value;
+  const start = document.getElementById('nl-start').value;
+  const end = document.getElementById('nl-end').value;
+  const remarks = document.getElementById('nl-remarks').value.trim();
+  const file = document.getElementById('nl-file').files[0];
+  if(!start||!end){ toast('Please choose a date range.', 'err'); return; }
+  if(end<start){ toast('End date cannot be before start date.', 'err'); return; }
+  if(type!=='Unpaid'){
+    const bal = leaveBalance(u.id,type);
+    const req = daysBetween(start,end);
+    if(req > bal.remaining){ toast('You only have '+bal.remaining+' '+type.toLowerCase()+' day(s) remaining.', 'err'); return; }
+  }
+  DB.leaves.push({id:uid('lv'),employeeId:u.id,type,start,end,remarks,status:'Pending',adminComment:'',appliedOn:todayStr(),attachmentName:file?file.name:''});
+  await saveDB();
+  UI.showNewLeave=false; render();
+  toast('Time-off request submitted.', 'ok');
+}
+
+/* ============================================================
+   PAYROLL
+   ============================================================ */
+function pagePayroll(u){
+  const admin = isAdmin(u);
+  UI.payrollMonth = UI.payrollMonth || monthKey(new Date());
+  ensurePayrollMonth(UI.payrollMonth);
+  return `
+  <div class="page-head">
+    <div><h1>Payroll</h1><p>${admin?'Manage monthly salary structures.':'View your salary and download payslips.'}</p></div>
+    <div class="nav-arrows"><button onclick="shiftPayMonth(-1)">←</button><div class="lbl">${monthLabel(UI.payrollMonth)}</div><button onclick="shiftPayMonth(1)">→</button></div>
+  </div>
+  ${admin? payrollAdmin() : payrollMine(u)}
+  `;
+}
+function ensurePayrollMonth(mk){
+  DB.users.filter(u=>u.role==='employee').forEach(e=>{
+    if(!DB.payroll.some(p=>p.employeeId===e.id && p.month===mk)){
+      const basic = Math.round(e.salary*0.6), bonus=0, deductions=Math.round(e.salary*0.08);
+      DB.payroll.push({id:uid('pr'),employeeId:e.id,month:mk,basic,bonus,deductions,net:basic+bonus-deductions});
+    }
+  });
+}
+function shiftPayMonth(dir){
+  const [y,m] = UI.payrollMonth.split('-').map(Number);
+  UI.payrollMonth = monthKey(new Date(y,m-1+dir,1));
+  render();
+}
+function payrollMine(u){
+  const rec = DB.payroll.find(p=>p.employeeId===u.id && p.month===UI.payrollMonth);
+  if(!rec) return `<div class="empty"><b>No payroll record</b>Nothing generated for this month yet.</div>`;
+  return `
+  <div class="card" style="max-width:520px;">
+    <h3 style="margin-top:0;">${monthLabel(UI.payrollMonth)} salary slip</h3>
+    <table>
+      <tbody>
+        <tr><td>Basic salary</td><td style="text-align:right;">${money(rec.basic)}</td></tr>
+        <tr><td>Bonus</td><td style="text-align:right;color:var(--green);">+ ${money(rec.bonus)}</td></tr>
+        <tr><td>Deductions</td><td style="text-align:right;color:var(--red);">− ${money(rec.deductions)}</td></tr>
+        <tr><td style="font-weight:700;">Net salary</td><td style="text-align:right;font-weight:700;font-size:16px;">${money(rec.net)}</td></tr>
+      </tbody>
+    </table>
+    <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="downloadPayslip('${u.id}','${UI.payrollMonth}')">⬇ Download salary slip (PDF)</button>
+  </div>`;
+}
+function payrollAdmin(){
+  const emps = DB.users.filter(u=>u.role==='employee');
+  return `
+  <div class="card">
+  <table><thead><tr><th>Employee</th><th>Basic</th><th>Bonus</th><th>Deductions</th><th>Net</th><th>Action</th></tr></thead>
+  <tbody>${emps.map(e=>{
+    const rec = DB.payroll.find(p=>p.employeeId===e.id && p.month===UI.payrollMonth);
+    return `<tr>
+      <td>${esc(e.firstName)} ${esc(e.lastName)}</td>
+      <td>${money(rec.basic)}</td>
+      <td><input type="number" value="${rec.bonus}" style="width:90px;padding:5px 7px;" id="pb-${e.id}"></td>
+      <td><input type="number" value="${rec.deductions}" style="width:90px;padding:5px 7px;" id="pd-${e.id}"></td>
+      <td style="font-weight:700;">${money(rec.net)}</td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-outline" onclick="updatePayroll('${e.id}')">Update</button>
+        <button class="btn btn-sm btn-outline" onclick="downloadPayslip('${e.id}','${UI.payrollMonth}')">PDF</button>
+      </td>
+    </tr>`;
+  }).join('')}</tbody></table>
+  </div>`;
+}
+async function updatePayroll(empId){
+  const rec = DB.payroll.find(p=>p.employeeId===empId && p.month===UI.payrollMonth);
+  rec.bonus = Number(document.getElementById('pb-'+empId).value||0);
+  rec.deductions = Number(document.getElementById('pd-'+empId).value||0);
+  rec.net = rec.basic+rec.bonus-rec.deductions;
+  await saveDB(); render();
+  toast('Payroll updated.', 'ok');
+}
+function downloadPayslip(empId, mk){
+  const e = getUserById(empId);
+  const rec = DB.payroll.find(p=>p.employeeId===empId && p.month===mk);
+  if(!rec){ toast('No payroll record for this month.', 'err'); return; }
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.text(DB.companyName, 20, 22);
+    doc.setFontSize(11); doc.setFont('helvetica','normal'); doc.text('Salary Slip — '+monthLabel(mk), 20, 30);
+    doc.line(20,34,190,34);
+    doc.text('Employee: '+e.firstName+' '+e.lastName, 20, 44);
+    doc.text('Employee ID: '+e.employeeId, 20, 51);
+    doc.text('Designation: '+(e.designation||'—'), 20, 58);
+    doc.text('Department: '+(e.department||'—'), 20, 65);
+    doc.line(20,72,190,72);
+    doc.text('Basic salary', 20, 84); doc.text(String(rec.basic), 170, 84, {align:'right'});
+    doc.text('Bonus', 20, 92); doc.text('+ '+rec.bonus, 170, 92, {align:'right'});
+    doc.text('Deductions', 20, 100); doc.text('- '+rec.deductions, 170, 100, {align:'right'});
+    doc.line(20,106,190,106);
+    doc.setFont('helvetica','bold'); doc.text('Net salary', 20, 116); doc.text(String(rec.net), 170, 116, {align:'right'});
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(120);
+    doc.text('This is a system-generated payslip from the Nimbus HR prototype.', 20, 140);
+    doc.save('Payslip_'+e.employeeId+'_'+mk+'.pdf');
+  }catch(err){
+    toast('Could not generate PDF in this environment; try the CSV export instead.', 'err');
+  }
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot(){
+  await loadDB();
+  render();
+})();
+</script>
+</body>
+</html>
