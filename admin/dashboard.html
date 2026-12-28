@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | HRMS</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2 class="logo">HR<span>MS</span></h2>
+
+        <p class="sidebar-heading">ADMIN MENU</p>
+
+        <a href="dashboard.html" class="active">🏠 Dashboard</a>
+        <a href="#">👥 Employee Management</a>
+        <a href="#">📅 Attendance Management</a>
+        <a href="#">📝 Leave Requests</a>
+        <a href="#">💰 Payroll Management</a>
+        <a href="#">📊 Reports & Analytics</a>
+        <a href="#">⚙ Settings</a>
+
+        <a href="../login.html" class="logout">↪ Logout</a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h2>Admin Dashboard</h2>
+                <p>Manage your workforce from one place.</p>
+            </div>
+
+            <div class="user-info">
+                <div class="avatar admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin Account</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="welcome-section">
+
+            <div>
+                <h1>Welcome, Admin! 👋</h1>
+                <p>Here's an overview of your organization's workforce.</p>
+            </div>
+
+            <button class="primary-btn" onclick="alert('Connect employee management to add employees.')">
+                + Add Employee
+            </button>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">👥</div>
+                <h3>250</h3>
+                <p>Total Employees</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <h3>218</h3>
+                <p>Present Today</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">📝</div>
+                <h3>12</h3>
+                <p>Pending Leave Requests</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">💰</div>
+                <h3>₹45.5L</h3>
+                <p>Monthly Payroll</p>
+            </div>
+
+        </section>
+
+
+        <!-- CONTENT GRID -->
+        <section class="content-grid">
+
+            <!-- ATTENDANCE -->
+            <div class="panel">
+
+                <div class="panel-header">
+                    <h3>Today's Attendance</h3>
+                    <a href="#">View Details</a>
+                </div>
+
+                <div class="attendance-info">
+
+                    <div>
+                        <h2>87%</h2>
+                        <p>Employees Present</p>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-bar admin-progress"></div>
+                    </div>
+
+                </div>
+
+                <p class="muted">218 out of 250 employees are present today.</p>
+
+            </div>
+
+
+            <!-- LEAVE REQUESTS -->
+            <div class="panel">
+
+                <div class="panel-header">
+                    <h3>Pending Leave Requests</h3>
+                    <a href="#">View All</a>
+                </div>
+
+                <div class="leave-item">
+                    <div>
+                        <strong>Rahul Sharma</strong>
+                        <p>Casual Leave · 28 Dec</p>
+                    </div>
+                    <span class="status pending">Pending</span>
+                </div>
+
+                <div class="leave-item">
+                    <div>
+                        <strong>Priya Singh</strong>
+                        <p>Sick Leave · 29 Dec</p>
+                    </div>
+                    <span class="status pending">Pending</span>
+                </div>
+
+                <div class="leave-item">
+                    <div>
+                        <strong>Aman Verma</strong>
+                        <p>Annual Leave · 30 Dec</p>
+                    </div>
+                    <span class="status pending">Pending</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- EMPLOYEE TABLE -->
+        <section class="panel activity-panel">
+
+            <div class="panel-header">
+                <h3>Recent Employees</h3>
+                <a href="#">View All Employees</a>
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Department</th>
+                        <th>Employee ID</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Rahul Sharma</td>
+                        <td>Development</td>
+                        <td>EMP001</td>
+                        <td><span class="status approved">Active</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>Priya Singh</td>
+                        <td>Human Resources</td>
+                        <td>EMP002</td>
+                        <td><span class="status approved">Active</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>Aman Verma</td>
+                        <td>Marketing</td>
+                        <td>EMP003</td>
+                        <td><span class="status approved">Active</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>Neha Gupta</td>
+                        <td>Finance</td>
+                        <td>EMP004</td>
+                        <td><span class="status pending">On Leave</span></td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../js/dashboard.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HRMS | Create Account</title>
+
+    <link rel="stylesheet" href="css/signup.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="signup-container">
+
+        <!-- LEFT SIDE -->
+
+        <div class="signup-left">
+
+            <a href="index.html" class="logo">
+                <span>HR</span>MS
+            </a>
+
+            <div class="left-content">
+
+                <p class="tagline">SMARTER WORKFORCE MANAGEMENT</p>
+
+                <h1>Build a Better Workplace.</h1>
+
+                <p>
+                    Join our HRMS platform and experience
+                    smarter employee management, simplified
+                    attendance and seamless HR operations.
+                </p>
+
+                <div class="benefits">
+
+                    <div>
+                        <span>✓</span>
+                        Easy Employee Management
+                    </div>
+
+                    <div>
+                        <span>✓</span>
+                        Smart Attendance Tracking
+                    </div>
+
+                    <div>
+                        <span>✓</span>
+                        Simplified Leave Management
+                    </div>
+
+                    <div>
+                        <span>✓</span>
+                        Organised Payroll Records
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p class="left-footer">
+                © 2026 HRMS. All Rights Reserved.
+            </p>
+
+        </div>
+
+
+        <!-- RIGHT SIDE -->
+
+        <div class="signup-right">
+
+            <div class="form-wrapper">
+
+                <a href="index.html" class="back-home">
+                    ← Back to Home
+                </a>
+
+                <div class="form-heading">
+
+                    <p class="form-tag">GET STARTED</p>
+
+                    <h2>Create Your Account</h2>
+
+                    <p>
+                        Fill in your details to get started with HRMS.
+                    </p>
+
+                </div>
+
+
+                <form id="signupForm">
+
+                    <div class="form-group">
+
+                        <label for="fullname">Full Name</label>
+
+                        <input
+                            type="text"
+                            id="fullname"
+                            placeholder="Enter your full name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label for="email">Email Address</label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter email"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="phone">Phone Number</label>
+
+                            <input
+                                type="tel"
+                                id="phone"
+                                placeholder="Enter phone number"
+                                pattern="[0-9]{10}"
+                                maxlength="10"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="employeeId">Employee ID</label>
+
+                        <input
+                            type="text"
+                            id="employeeId"
+                            placeholder="Enter your employee ID"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="role">Register As</label>
+
+                        <select id="role" required>
+
+                            <option value="">Select your role</option>
+
+                            <option value="employee">Employee</option>
+
+                            <option value="admin">Admin</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Create a password"
+                                minlength="8"
+                                required
+                            >
+
+                            <button type="button" id="togglePassword">
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="confirmPassword">Confirm Password</label>
+
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            placeholder="Confirm your password"
+                            minlength="8"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="terms">
+
+                        <input type="checkbox" id="terms" required>
+
+                        <label for="terms">
+                            I agree to the Terms & Conditions and Privacy Policy.
+                        </label>
+
+                    </div>
+
+
+                    <button type="submit" class="submit-btn">
+                        Create Account →
+                    </button>
+
+                    <p id="signupMessage" class="message"></p>
+
+                </form>
+
+
+                <p class="switch-page">
+
+                    Already have an account?
+
+                    <a href="login.html">Login Here</a>
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="js/signup.js"></script>
+
+</body>
+</html>

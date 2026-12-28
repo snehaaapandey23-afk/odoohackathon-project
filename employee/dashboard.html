@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Dashboard | HRMS</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2 class="logo">HR<span>MS</span></h2>
+
+        <p class="sidebar-heading">EMPLOYEE MENU</p>
+
+        <a href="dashboard.html" class="active">🏠 Dashboard</a>
+        <a href="#">👤 My Profile</a>
+        <a href="#">📅 Attendance</a>
+        <a href="#">📝 Leave Management</a>
+        <a href="#">💰 Salary Details</a>
+        <a href="#">📢 Announcements</a>
+
+        <a href="../login.html" class="logout">↪ Logout</a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h2>Employee Dashboard</h2>
+                <p>Welcome back! Here's your work overview.</p>
+            </div>
+
+            <div class="user-info">
+                <div class="avatar">E</div>
+                <div>
+                    <strong>Employee</strong>
+                    <small>Employee Account</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div>
+                <h1>Hello, Employee! 👋</h1>
+                <p>Here's what's happening with your work today.</p>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">📅</div>
+                <h3>22</h3>
+                <p>Days Present</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <h3>18</h3>
+                <p>Days Completed</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">📝</div>
+                <h3>8</h3>
+                <p>Leave Balance</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">💰</div>
+                <h3>₹35,000</h3>
+                <p>Monthly Salary</p>
+            </div>
+
+        </section>
+
+
+        <!-- CONTENT GRID -->
+        <section class="content-grid">
+
+            <!-- ATTENDANCE -->
+            <div class="panel">
+
+                <div class="panel-header">
+                    <h3>Attendance Overview</h3>
+                    <a href="#">View Details</a>
+                </div>
+
+                <div class="attendance-info">
+
+                    <div>
+                        <h2>92%</h2>
+                        <p>Attendance Rate</p>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+
+                </div>
+
+                <p class="muted">Your attendance is looking good this month!</p>
+
+            </div>
+
+
+            <!-- LEAVE -->
+            <div class="panel">
+
+                <div class="panel-header">
+                    <h3>Leave Requests</h3>
+                    <a href="#">View All</a>
+                </div>
+
+                <div class="leave-item">
+                    <div>
+                        <strong>Casual Leave</strong>
+                        <p>12 Dec 2026</p>
+                    </div>
+                    <span class="status approved">Approved</span>
+                </div>
+
+                <div class="leave-item">
+                    <div>
+                        <strong>Sick Leave</strong>
+                        <p>20 Dec 2026</p>
+                    </div>
+                    <span class="status pending">Pending</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT ACTIVITY -->
+        <section class="panel activity-panel">
+
+            <div class="panel-header">
+                <h3>Recent Activity</h3>
+                <a href="#">View All</a>
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Attendance Marked</td>
+                        <td>27 Dec 2026</td>
+                        <td><span class="status approved">Completed</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>Leave Application</td>
+                        <td>20 Dec 2026</td>
+                        <td><span class="status pending">Pending</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>Salary Credited</td>
+                        <td>01 Dec 2026</td>
+                        <td><span class="status approved">Completed</span></td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../js/dashboard.js"></script>
+
+</body>
+</html>
